@@ -1,13 +1,12 @@
 # Time On Target (main)
 # TODO:
-# Button
 # PWM backlight
 #
 # Tasks that will run:
 # GCal sync - done
-# Current/imminent alarm
+# Current/imminent alarm - done
 # Display renderer - done
-# Button listener (note: use GPIO.PUD_UP)
+# Button listener (note: use GPIO.PUD_UP) - done
 #
 # Renderer draws ticking clock (with seconds and date crammed in) and info lines
 # for next alarm time and name
@@ -139,6 +138,7 @@ def button_held():
 	if current_alarm:
 		ringer.send_signal(2) # Send Ctrl-C to VLC
 		current_alarm = None
+		button_led(False)
 	else:
 		# TODO: Only allow alarms to be cancelled within 1hr of ringing (do nothing otherwise)
 		if disp_alarm not in cancelled_alarms:
@@ -181,8 +181,12 @@ def button_test(chan, level):
 def button_setup():
 	GPIO.setwarnings(False)
 	GPIO.setmode(GPIO.BCM)
-	GPIO.setup(17, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+	GPIO.setup(17, GPIO.IN, pull_up_down=GPIO.PUD_UP) # Button on GPIO 17
 	GPIO.add_event_detect(17, GPIO.BOTH, button_listener, 5)
+	GPIO.setup(27, GPIO.OUT) # Button LED on GPIO 27
+
+def button_led(state):
+	GPIO.output(27, state)
 
 def clock_ticker():
 	# Listen for signal to update display immediately
@@ -242,7 +246,10 @@ def clock_ticker():
 			# Animation speed is 1 frame every x seconds, where x is the divisor
 			phase = frame % 60 # Animation position based on frame number
 			# Position is started in the middle +4/-4, so 60 frames reaches the edge
-			# TODO: Flash button LED in time with animation
+			if phase < 10:
+				button_led(True)
+			else:
+				button_led(False)
 			chevron_scale = 4 # Chevron height is 2 * chevron_scale - 1
 			chevron_width = 2
 			anim_row3 = third_row - chevron_scale + 1
