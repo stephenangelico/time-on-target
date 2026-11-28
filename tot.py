@@ -137,7 +137,9 @@ def cal_sync():
 			print(e)
 			cal_status = "Error: " + str(e)
 			d = 60 # Try again soon but not immediately
-		time.sleep(d - time.monotonic() + t)
+		l = d - time.monotonic() + t
+		if l > 0:
+			time.sleep(l)
 
 def button_held():
 	global current_alarm
