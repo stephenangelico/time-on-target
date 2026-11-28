@@ -134,6 +134,7 @@ def cal_sync():
 						break
 				cal_status = None
 		except Exception as e:
+			print(e)
 			cal_status = "Error: " + str(e)
 			d = 60 # Try again soon but not immediately
 		time.sleep(d - time.monotonic() + t)
