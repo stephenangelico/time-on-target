@@ -114,20 +114,20 @@ def cal_sync():
 					if alarm[0] not in cancelled_alarms:
 						next_alarm = alarm
 						# Graduated re-check times in case of last minute changes
-						if alarm[3].seconds > 1800:
+						if alarm[3].total_seconds() > 1800:
 							d = 900
 							# Every 15 minutes if more than 30 min out
-						elif alarm[3].seconds > 900:
+						elif alarm[3].total_seconds() > 900:
 							d = 300
 							# Every 5 minutes if 15-30 min out
-						elif alarm[3].seconds > 300:
+						elif alarm[3].total_seconds() > 300:
 							d = 60
 							# Every minute if 5-15 min out
-						elif alarm[3].seconds > 60:
+						elif alarm[3].total_seconds() > 60:
 							d = 30
 							# Every 30 sec if 1-5 min out
 						else:
-							d = alarm[3].seconds + 5
+							d = alarm[3].total_seconds() + 5
 							# Exact time remaining if less than a minute out
 							a = threading.Timer(d-5, ring_alarm, args=(alarm,))
 							a.start()
