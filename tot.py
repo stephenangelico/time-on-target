@@ -69,16 +69,14 @@ class _Alert(GPIO._Alert):
 
 GPIO._Alert = _Alert
 
-def stop_alarm(s, f):
+def vlc_quit(s, f):
 	global ringer
 	if ringer and ringer.poll() is not None:
+		ringer = None
 		global current_alarm
 		current_alarm = None
-		ringer = None
-		global anim_chevron_time
-		anim_chevron_time = 0
 
-signal.signal(signal.SIGCHLD, stop_alarm)
+signal.signal(signal.SIGCHLD, vlc_quit)
 
 def ring_alarm(alarm):
 	global ringer
@@ -89,6 +87,13 @@ def ring_alarm(alarm):
 	current_alarm = alarm
 	global anim_chevron_time
 	anim_chevron_time = time.monotonic()
+
+def stop_alarm():
+	global current_alarm
+	current_alarm = None
+	global anim_chevron_time
+	anim_chevron_time = 0
+	button_led(False)
 
 def cal_sync():
 	while True:
@@ -137,8 +142,7 @@ def button_held():
 	global current_alarm
 	if current_alarm:
 		ringer.send_signal(2) # Send Ctrl-C to VLC
-		current_alarm = None
-		button_led(False)
+		stop_alarm()
 	else:
 		# TODO: Only allow alarms to be cancelled within 1hr of ringing (do nothing otherwise)
 		if disp_alarm not in cancelled_alarms:
@@ -241,6 +245,9 @@ def clock_ticker():
 		matrix_lcd.draw_text(0, third_row, line1)
 		matrix_lcd.draw_text(0, fourth_row, line2)
 		if anim_chevron_time:
+			if current_alarm is None: # The signal from vlc_quit() - only unsetting current_alarm and leaving a_c_t
+				stop_alarm()
+				break
 			refresh_time = min(refresh_time, 0.25) # 4FPS
 			frame = int((time.monotonic() - anim_chevron_time) / 0.025) # Frames since alarm animation started
 			# Animation speed is 1 frame every x seconds, where x is the divisor
